@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftShop | Product Details & Models</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+        .navbar-brand { font-weight: 800; }
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover; background-position: center; color: white; padding: 60px 0;
+        }
+        .card { border: none; transition: 0.3s; border-radius: 15px; cursor: pointer; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .card-img-top { height: 180px; object-fit: cover; }
+        .qty-btn { width: 35px; height: 35px; border-radius: 50%; padding: 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">SWIFTSHOP</a>
+            <div class="ms-auto">
+                <button class="btn btn-outline-light position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
+                    Cart 🛒 <span id="cart-count" class="badge bg-danger">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold">Premium Collection</h1>
+            <p>Click any product to see details and models.</p>
+        </div>
+    </header>
+
+    <main class="container my-5">
+        <div class="row g-4" id="shop-items"></div>
+    </main>
+
+    <div class="modal fade" id="productDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailTitle">Product Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img id="detailImg" src="" class="img-fluid rounded shadow-sm">
+                        </div>
+                        <div class="col-md-6">
+                            <h3 id="detailName" class="fw-bold"></h3>
+                            <p id="detailPrice" class="text-primary fs-4 fw-bold"></p>
+                            <hr>
+                            <h5>Description:</h5>
+                            <p id="detailDesc" class="text-muted"></p>
+                            <hr>
+                            <h5>Available Models/Versions:</h5>
+                            <ul id="detailModels" class="list-group"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="cartModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Shopping Cart</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="cart-items-list"></div>
+                <div class="modal-footer flex-column align-items-stretch">
+                    <div class="d-flex justify-content-between fw-bold mb-3 px-2">
+                        <span>Total:</span> <span id="total-price">$0.00</span>
+                    </div>
+                    <button class="btn btn-success">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const products = [
+            { id: 1, name: "Premium Headphones", price: 199, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", desc: "Noise-cancelling wireless headphones with 40-hour battery life.", models: ["Classic Black", "Arctic White", "Midnight Blue"] },
+            { id: 2, name: "Minimalist Watch", price: 120, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500", desc: "A sleek, water-resistant watch with a leather strap.", models: ["Leather Strap", "Steel Mesh", "Silver Case"] },
+            { id: 3, name: "Retro Camera", price: 450, img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500", desc: "Capture memories with vintage style and modern digital sensors.", models: ["35mm Fixed", "Zoom Lens Kit"] },
+            { id: 4, name: "Designer Glasses", price: 85, img: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500", desc: "UV400 protection with a lightweight designer frame.", models: ["Gold Frame", "Matte Black", "Silver"] },
+            { id: 5, name: "Sport Sneakers", price: 110, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500", desc: "High-performance running shoes with breathable mesh.", models: ["Size 40", "Size 42", "Size 44"] },
+            { id: 6, name: "Gaming Controller", price: 65, img: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=500", desc: "Wireless controller with haptic feedback and custom buttons.", models: ["Pro Edition", "Slim Edition"] },
+            { id: 7, name: "Modern Backpack", price: 70, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500", desc: "Waterproof backpack with a dedicated 15-inch laptop sleeve.", models: ["15L Urban", "25L Travel"] },
+            { id: 8, name: "Smart Speaker", price: 130, img: "https://images.unsplash.com/photo-1589003077984-894e133dabab?w=500", desc: "Voice-controlled speaker with crystal clear bass.", models: ["Standard", "Mini"] },
+            { id: 9, name: "Ultrabook Laptop", price: 999, img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500", desc: "Powerful laptop for professionals and creators.", models: ["8GB RAM / 256GB", "16GB RAM / 512GB"] },
+            { id: 10, name: "Smartphone Pro", price: 699, img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500", desc: "OLED display with a pro-grade triple camera system.", models: ["128GB Gold", "256GB Black"] },
+            { id: 11, name: "Mechanical Keyboard", price: 45, img: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=500", desc: "Tactile mechanical switches with RGB lighting.", models: ["Blue Switch", "Brown Switch", "Red Switch"] },
+            { id: 12, name: "Wireless Mouse", price: 30, img: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500", desc: "Ergonomic wireless mouse with precision tracking.", models: ["Silver", "Black"] }
+        ];
+
+        let cart = {};
+
+        // DISPLAY PRODUCTS
+        const shopItems = document.getElementById('shop-items');
+        products.forEach(p => {
+            shopItems.innerHTML += `
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100 shadow-sm text-center">
+                        <img src="${p.img}" class="card-img-top" onclick="showProductDetails(${p.id})">
+                        <div class="card-body">
+                            <h6 class="fw-bold" onclick="showProductDetails(${p.id})">${p.name}</h6>
+                            <p class="text-primary fw-bold">$${p.price}</p>
+                            <div class="d-flex justify-content-center align-items-center gap-3">
+                                <button class="btn btn-outline-danger qty-btn" onclick="updateCart(${p.id}, -1)">-</button>
+                                <span id="qty-${p.id}" class="fw-bold">0</span>
+                                <button class="btn btn-outline-success qty-btn" onclick="updateCart(${p.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // SHOW PRODUCT DETAIL LOGIC
+        function showProductDetails(id) {
+            const product = products.find(p => p.id === id);
+            document.getElementById('detailName').innerText = product.name;
+            document.getElementById('detailPrice').innerText = `$${product.price}`;
+            document.getElementById('detailDesc').innerText = product.desc;
+            document.getElementById('detailImg').src = product.img;
+            
+            const modelList = document.getElementById('detailModels');
+            modelList.innerHTML = "";
+            product.models.forEach(m => {
+                modelList.innerHTML += `<li class="list-group-item">${m}</li>`;
+            });
+
+            new bootstrap.Modal(document.getElementById('productDetailModal')).show();
+        }
+
+        // CART LOGIC
+        function updateCart(id, change) {
+            cart[id] = (cart[id] || 0) + change;
+            if (cart[id] < 0) cart[id] = 0;
+            document.getElementById(`qty-${id}`).innerText = cart[id];
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const list = document.getElementById('cart-items-list');
+            const totalText = document.getElementById('total-price');
+            const cartBadge = document.getElementById('cart-count');
+            list.innerHTML = "";
+            let totalMoney = 0, totalItems = 0;
+
+            products.forEach(p => {
+                if (cart[p.id] > 0) {
+                    let cost = p.price * cart[p.id];
+                    totalMoney += cost;
+                    totalItems += cart[p.id];
+                    list.innerHTML += `<div class="d-flex justify-content-between border-bottom py-2">
+                        <span>${p.name} (x${cart[p.id]})</span> <strong>$${cost}</strong>
+                    </div>`;
+                }
+            });
+            if (totalItems === 0) list.innerHTML = '<p class="text-center py-3">Empty</p>';
+            totalText.innerText = `$${totalMoney.toFixed(2)}`;
+            cartBadge.innerText = totalItems;
+        }
+    </script>
+</body>
+</html>
